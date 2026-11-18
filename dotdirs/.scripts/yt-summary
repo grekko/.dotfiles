@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Summarize a YouTube video from its transcript via `claude -p`.
+# Fetches deterministically here, then runs claude with no tools so transcript
+# text can't trigger actions. Summary rules come from the /yt-summary skill
+# (step 5 onward) so the format lives in one place.
+set -euo pipefail
+
+url=${1:?usage: yt-summary <youtube-url> [extra instructions]}
+shift
+extra="$*"
+
+id=$(printf '%s' "$url" | sed -nE 's#.*(v=|youtu\.be/|shorts/|live/|embed/)([A-Za-z0-9_-]{11}).*#\2#p')
+[ -n "$id" ] || { echo "No video ID found in: $url" >&2; exit 1; }
+
+meta=$(curl -fs "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=$id" || true)
+
+# IDs starting with '-' would be parsed as a flag.
+arg=$id
+[[ $id == -* ]] && arg="\\$id"
+# Quiet pipx setup chatter and old vendored-pip SyntaxWarnings; real errors still print.
+transcript=$(PYTHONWARNINGS=ignore::SyntaxWarning pipx run -qq --spec youtube-transcript-api youtube_transcript_api "$arg" --languages de en --format text)
+# The CLI reports failures (no captions, unavailable video) on stdout.
+if [[ ${transcript#$'\n'} == "Could not retrieve a transcript"* ]]; then
+  echo "$transcript" >&2
+  exit 1
+fi
+
+rules=$(sed -n '/^5\. \*\*Summarize\*\*/,$p' "$HOME/.claude/skills/yt-summary/SKILL.md")
+
+printf '%s' "$transcript" | claude -p --tools "" "Summarize the YouTube video whose transcript is on stdin.
+URL: https://www.youtube.com/watch?v=$id
+oEmbed metadata: $meta
+Extra instructions (override the rules below): ${extra:-none}
+
+$rules"

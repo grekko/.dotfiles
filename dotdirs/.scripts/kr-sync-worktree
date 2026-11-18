@@ -51,13 +51,16 @@ db_reset_from_master() {
       exit 1
     fi
 
-    eval "$(read_pg_env "$MAIN_WT/.env")"
+    local pg_env
+    pg_env="$(read_pg_env "$MAIN_WT/.env")" # eval "$(...)" alone would ignore failure
+    eval "$pg_env"
     local MASTER_DB="$POSTGRES_DATABASE"
     local MASTER_HOST="$POSTGRES_HOST"
     local MASTER_USER="$POSTGRES_USER"
     local MASTER_PASSWORD="$POSTGRES_PASSWORD"
 
-    eval "$(read_pg_env "$wt/.env")"
+    pg_env="$(read_pg_env "$wt/.env")"
+    eval "$pg_env"
     local TARGET_DB="$POSTGRES_DATABASE"
     local TARGET_HOST="$POSTGRES_HOST"
     local TARGET_USER="$POSTGRES_USER"
@@ -103,6 +106,28 @@ db_reset_from_master() {
       --no-acl \
       --dbname="$TARGET_DB" \
       "$dump_file"
+  )
+}
+
+# Print one line per session connected to a worktree's database
+# (application_name, client). dropdb fails while any exist.
+open_db_sessions() {
+  local wt="$1"
+  (
+    set -euo pipefail
+    local pg_env
+    pg_env="$(read_pg_env "$wt/.env")" # eval "$(...)" alone would ignore failure
+    eval "$pg_env"
+    PGPASSWORD="$POSTGRES_PASSWORD" psql \
+      --host="$POSTGRES_HOST" \
+      --username="$POSTGRES_USER" \
+      --dbname=postgres \
+      --no-psqlrc --tuples-only --no-align \
+      --variable=db="$POSTGRES_DATABASE" <<'SQL'
+SELECT :'db' || ': ' || coalesce(nullif(application_name, ''), '(unnamed)') || ' pid ' || pid
+FROM pg_stat_activity
+WHERE datname = :'db';
+SQL
   )
 }
 
@@ -164,6 +189,28 @@ mapfile -t CLAUDE_WTS < <(
 if [ "${#CLAUDE_WTS[@]}" -eq 0 ]; then
   warn "no claude worktrees found"
   exit 0
+fi
+
+# Fail before touching git if any worktree database still has open sessions
+# (rails server, sidekiq, TablePlus): dropdb would refuse to drop it.
+busy=0
+for wt in "${CLAUDE_WTS[@]}"; do
+  # Plain call, not `if !`: bash ignores the function's `set -e` when its
+  # status is tested.
+  sessions="$(open_db_sessions "$wt")"
+  rc=$?
+  if [ "$rc" != 0 ]; then
+    err "could not check open DB sessions for $(basename "$wt")"
+    busy=1
+  elif [ -n "$sessions" ]; then
+    err "open DB sessions for $(basename "$wt"):"
+    sed 's/^/         /' <<<"$sessions" >&2
+    busy=1
+  fi
+done
+if [ "$busy" = 1 ]; then
+  err "stop those processes (overmind, sidekiq, DB clients) and rerun"
+  exit 1
 fi
 
 SUCCESS=()
@@ -262,7 +309,10 @@ sync_worktree() {
 
   # DB reset.
   log "  resetting DB from main worktree"
-  if ! db_reset_from_master "$wt"; then
+  # Plain call, not `if !`: bash ignores the function's `set -e` when its
+  # status is tested, so a failed pg_dump would still drop the target DB.
+  db_reset_from_master "$wt"
+  if [ "$?" != 0 ]; then
     err "  DB reset failed"
     FAILED+=("$base (db reset failed)")
     return
