@@ -1,6 +1,9 @@
 [settings]
 idiomatic_version_file_enable_tools = ["ruby"]
 experimental = true
+activate_aggressive = true
 
 [tools]
 aube = "latest"
+node = "26.7.0"
+"npm:@karpeleslab/teamclaude" = "latest"

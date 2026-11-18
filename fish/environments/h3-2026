@@ -19,7 +19,12 @@ set -x LC_CTYPE en_US.UTF-8
 fish_add_path /opt/homebrew/bin
 /opt/homebrew/bin/brew shellenv fish | source
 
-# mise: per-directory tool versions (.tool-versions / mise.toml)
+fish_add_path --global --prepend ~/.local/bin ~/.dotfiles/bin
+
+# mise: per-directory tool versions (.tool-versions / mise.toml).
+# Activate after every fish_add_path: a fish_user_paths change re-prepends
+# them over mise's paths, and non-interactive shells (overmind) never re-run
+# the prompt hook to fix it.
 /opt/homebrew/bin/mise activate fish | source
 
 # Direnv
@@ -27,12 +32,6 @@ direnv hook fish | source
 
 # Starship
 starship init fish | source
-
-fish_add_path --global --prepend ~/.local/bin ~/.dotfiles/bin
-
-# fish_user_paths (above) outranks mise's PATH insertion, so homebrew's node
-# would shadow the mise-managed one. Shims first fixes the order.
-fish_add_path --global --prepend ~/.local/share/mise/shims
 
 # SSH support pgcli
 function pg_ssh
