@@ -27,7 +27,7 @@ fi
 
 rules=$(sed -n '/^5\. \*\*Summarize\*\*/,$p' "$HOME/.claude/skills/yt-summary/SKILL.md")
 
-printf '%s' "$transcript" | claude -p --tools "" "Summarize the YouTube video whose transcript is on stdin.
+printf '%s' "$transcript" | claude -p --tools "" -- "Summarize the YouTube video whose transcript is on stdin.
 URL: https://www.youtube.com/watch?v=$id
 oEmbed metadata: $meta
 Extra instructions (override the rules below): ${extra:-none}

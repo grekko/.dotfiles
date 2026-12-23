@@ -1,0 +1,47 @@
+# studio — Mac Studio, the main workstation (replaced h3-2026).
+# Sibling profiles: fish/environments/h3-2026 (the MacBook) and h2-box (server).
+# They are expected to diverge; if you fix something here that others need, port it by hand.
+
+# Make `subl` bin available
+fish_add_path --prepend --global "/Applications/Sublime Text.app/Contents/SharedSupport/bin"
+
+# Set vim as primary editor
+set -x EDITOR nvim
+
+# Bundler
+set -x BUNDLER_JOB_SIZE 4
+
+# Configure locale to EN
+set -x LC_ALL en_US.UTF-8
+set -x LC_CTYPE en_US.UTF-8
+
+# Boot homebrew
+fish_add_path /opt/homebrew/bin
+/opt/homebrew/bin/brew shellenv fish | source
+
+fish_add_path --global --prepend ~/.local/bin ~/.dotfiles/bin
+
+# mise: per-directory tool versions (.tool-versions / mise.toml).
+# Activate after every fish_add_path: a fish_user_paths change re-prepends
+# them over mise's paths, and non-interactive shells (overmind) never re-run
+# the prompt hook to fix it.
+/opt/homebrew/bin/mise activate fish | source
+
+# Direnv
+direnv hook fish | source
+
+# Starship
+starship init fish | source
+
+# SSH support pgcli
+function pg_ssh
+  ssh -f -o ExitOnForwardFailure=yes -L 9432:localhost:5433 $argv sleep 10; pgcli service=pg_ssh_$argv --pgclirc ~/.config/pgcli/config
+end
+
+# pgcli helper
+function pg
+  pgcli service=$argv --pgclirc ~/.config/pgcli/config
+end
+
+# OrbStack: command-line tools and integration
+source ~/.orbstack/shell/init2.fish 2>/dev/null || :
