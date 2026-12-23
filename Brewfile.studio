@@ -10,10 +10,6 @@
 # installs on the MacBook, so the block runs only when `hostname -s` is `studio`.
 
 tap "hatchboxio/tap"
-tap "getsentry/tools"
-tap "stripe/stripe-cli"
-tap "heroku/brew"
-tap "anomalyco/tap"
 
 # --- Shell (fish/environments/studio, .gitconfig, .scripts) ---
 brew "bash"          # Command Center Sessions' shell (/opt/homebrew/bin/bash)
@@ -30,7 +26,7 @@ brew "git-lfs"       # .gitconfig's filter.lfs
 brew "gh"
 brew "tmux"          # .tmux.conf.local
 brew "pam-reattach"  # Touch ID for sudo inside tmux (/etc/pam.d/sudo_local)
-brew "herdr"         # pinned: see below
+brew "herdr", pin: true  # `brew upgrade` skips it: see below
 brew "rtk"           # Command Center and Claude Knowledge use it
 brew "ripgrep"
 brew "fd"            # skills, Archivist
@@ -41,9 +37,12 @@ brew "htop"
 brew "lazygit"
 brew "tig"
 brew "the_silver_searcher"  # h2-box's Brewfile lists it
+brew "pick"          # the `scm` fish function pipes into it
+brew "zsh"           # CLAUDE_CODE_SHELL in ~/.claude/settings.json names it
 brew "tree"
 brew "watch"
 brew "wget"
+brew "rsync", link: false  # Archivist's bin/copy-to-shared-folder; linked, it breaks `xcodebuild -exportArchive`
 # GNU tools the Command Center's shell rules expect on every Mac
 brew "coreutils"
 brew "gnu-sed"
@@ -53,14 +52,14 @@ brew "findutils"
 brew "gawk"
 
 # herdr must match the MacBook's version (0.9.5 on 2026-12-23) and h2-box's.
-# A Brewfile can't hold a version: after the install run `brew pin herdr`, and
-# move all three Macs together after the Release Review:
-#   brew unpin herdr && brew upgrade herdr && brew pin herdr
+# A Brewfile can't choose the version, so Homebrew's current one lands; if it is
+# newer, do the Release Review and update the MacBook and h2-box first. Then
+# move all three Macs together: brew unpin herdr && brew upgrade herdr && brew pin herdr
 
 # --- Services and Command Center jobs (plan: Background jobs) ---
 brew "cloudflared"   # the tunnel
 brew "redis"         # Command Center, Krautreporter, Headacy
-brew "asimov"        # Sysadmin
+brew "asimov"        # plan: Background jobs
 brew "overmind"      # Procfiles of Command Center, Krautreporter, Headacy
 
 # --- Projects ---
@@ -71,16 +70,12 @@ brew "yamllint"      # h2-box, Krautreporter
 brew "shellcheck"    # h2-box's test/dry-run.sh
 brew "mas"           # skills, Depot, Steuern
 brew "hcloud"        # Hetzner (access skill)
-brew "heroku/brew/heroku"                  # Sysadmin
-brew "stripe/stripe-cli/stripe"            # Krautreporter, skills
-brew "firebase-cli"  # Krautreporter and Headacy Android
-brew "getsentry/tools/sentry-wizard"       # Sysadmin
-brew "anomalyco/tap/opencode-v2"           # Sysadmin
-brew "certbot"       # Sysadmin
-brew "llama.cpp"     # Sysadmin
-brew "minisign"      # Depot
 brew "uv"            # Mosaique, Archivist, Command Center
 brew "pipx"          # dotfiles, Claude Knowledge, Elternmonate
+brew "python@3.12"   # Archivist's PaperPull environment
+brew "python@3.15"   # /opt/homebrew/bin/python3: LaunchAgents and Sysadmin scripts
+brew "poppler"       # pdftotext: Archivist, Depot
+# /opt/homebrew/bin/node arrives as a dependency of other formulae; node itself comes from mise.
 brew "ocrmypdf"      # Archivist
 brew "tesseract"     # ocrmypdf
 brew "tesseract-lang"
@@ -91,7 +86,6 @@ brew "fonttools"     # Elternmonate
 brew "woff2"         # web fonts: Headacy, Krautreporter, apps.grekko.de
 brew "mp3info"      # Krautreporter, h2-box
 brew "cmake"         # Krautreporter, h2-box
-brew "nghttp2"       # Command Center, Depot, Money, Linus Tracker
 brew "openjdk"       # Android builds
 brew "openjdk@21"
 
@@ -110,18 +104,18 @@ cask "ghostty"
 cask "orbstack"
 cask "1password-cli"        # `op`, access skill and Command Center
 cask "android-platform-tools" # adb: Elternmonate, Krautreporter, skills
-cask "hatchboxio/tap/hatchbox" # Headacy deploys
+cask "hatchboxio/tap/hatchbox", trusted: true # Headacy deploys; Homebrew 7 refuses an untrusted tap
 cask "codex"                # Command Center
 
 # --- Plan apps the MacBook installed by hand: Homebrew installs them on the Studio ---
-# Left out on purpose: Xcode (the Main Operator installs it from the App Store,
+# Left out on purpose: Tailscale (a .pkg that needs sudo; the Main Operator
+# installs the app in step 1.5), Xcode (the Main Operator installs it from the App Store,
 # step 2.1), Logi Options+ (the Main Operator installs it, step 2.1), Claude Code
 # (native installer, step 2.4). Dropbox syncs only the folder `Scans`: choose it
 # before the first sync.
 if `hostname -s`.chomp == "studio"
   cask "1password"
-  cask "tailscale-app"      # the app, never the `tailscale` formula
-  cask "android-studio"
+    cask "android-studio"
   cask "google-chrome"
   cask "firefox"
   cask "figma"

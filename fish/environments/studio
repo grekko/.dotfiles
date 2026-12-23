@@ -2,9 +2,6 @@
 # Sibling profiles: fish/environments/h3-2026 (the MacBook) and h2-box (server).
 # They are expected to diverge; if you fix something here that others need, port it by hand.
 
-# Make `subl` bin available
-fish_add_path --prepend --global "/Applications/Sublime Text.app/Contents/SharedSupport/bin"
-
 # Set vim as primary editor
 set -x EDITOR nvim
 
