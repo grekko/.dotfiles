@@ -14,7 +14,7 @@ tap "hatchboxio/tap"
 # --- Shell (fish/environments/studio, .gitconfig, .scripts) ---
 brew "bash"          # Command Center Sessions' shell (/opt/homebrew/bin/bash)
 brew "fish"
-brew "mise"          # ruby, node, postgres come from mise, never brew
+brew "mise"          # ruby, node, postgres come from mise, never brew (one exception: the `node` line below)
 brew "direnv"
 brew "starship"
 brew "neovim"        # EDITOR
@@ -75,7 +75,7 @@ brew "pipx"          # dotfiles, Claude Knowledge, Elternmonate
 brew "python@3.12"   # Archivist's PaperPull environment
 brew "python@3.15"   # /opt/homebrew/bin/python3: LaunchAgents and Sysadmin scripts
 brew "poppler"       # pdftotext: Archivist, Depot
-# /opt/homebrew/bin/node arrives as a dependency of other formulae; node itself comes from mise.
+brew "node"          # exception: figwright's MCP server and the figwright-update skill call /opt/homebrew/bin/node and npm
 brew "ocrmypdf"      # Archivist
 brew "tesseract"     # ocrmypdf
 brew "tesseract-lang"
@@ -104,7 +104,7 @@ cask "ghostty"
 cask "orbstack"
 cask "1password-cli"        # `op`, access skill and Command Center
 cask "android-platform-tools" # adb: Elternmonate, Krautreporter, skills
-cask "hatchboxio/tap/hatchbox", trusted: true # Headacy deploys; Homebrew 7 refuses an untrusted tap
+cask "hatchboxio/tap/hatchbox", trusted: true # Headacy deploys; trusted: no trust question during the install
 cask "codex"                # Command Center
 
 # --- Plan apps the MacBook installed by hand: Homebrew installs them on the Studio ---
@@ -115,7 +115,7 @@ cask "codex"                # Command Center
 # before the first sync.
 if `hostname -s`.chomp == "studio"
   cask "1password"
-    cask "android-studio"
+  cask "android-studio"
   cask "google-chrome"
   cask "firefox"
   cask "figma"
