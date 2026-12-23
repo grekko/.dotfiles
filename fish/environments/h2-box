@@ -39,11 +39,6 @@ fish_add_path --global --prepend ~/.local/share/mise/shims
 # Kept out of any $HOME so both accounts see the same install.
 set -x ANDROID_HOME /opt/android-sdk
 set -x ANDROID_SDK_ROOT /opt/android-sdk
-# Last on PATH, not via fish_add_path: that lands in fish_user_paths, which
-# outranks /usr/bin. `ci` can write here (group _developer), so a planted `git`
-# must not win. Only tools that exist nowhere else (adb) resolve from here.
-contains /opt/android-sdk/platform-tools $PATH
-or set -gx PATH $PATH /opt/android-sdk/platform-tools
 
 # SSH support pgcli
 function pg_ssh
@@ -57,3 +52,11 @@ end
 
 # OrbStack: command-line tools and integration
 source ~/.orbstack/shell/init2.fish 2>/dev/null || :
+
+# Keep this line last in the profile, after OrbStack's init (it appends
+# ~/.orbstack/bin). The Android platform-tools folder goes last on PATH because
+# `ci` can write there (group _developer): a planted `git` must not shadow a
+# system program. --path edits PATH itself; without it the entry lands in
+# fish_user_paths, which sorts ahead of /usr/bin. --move drops any earlier
+# position inherited from a parent shell.
+fish_add_path --path --append --move /opt/android-sdk/platform-tools
