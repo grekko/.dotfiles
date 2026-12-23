@@ -1,36 +1,135 @@
-# Mac Studio ("studio"): the shell's tools and the apps Homebrew installs.
+# Mac Studio ("studio"): the shell's tools, what the Projects and the Command
+# Center run, and the plan's apps. Taken from the MacBook's `brew leaves`, each
+# entry kept for a reason (a Project, the Command Center, a skill, the dotfiles
+# or a mise build uses it). When unsure it stayed in.
+#
 # Install: brew bundle --file ~/.dotfiles/Brewfile.studio
-# Check:   brew bundle check --file ~/.dotfiles/Brewfile.studio
-# The Brewfile only adds; drift is never removed. Casks outside Homebrew: see the end.
+# Check:   HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_BUNDLE_NO_UPGRADE=1 \
+#            brew bundle check --verbose --file ~/.dotfiles/Brewfile.studio
+# Never removes anything. The casks in the `studio` block below are not Homebrew
+# installs on the MacBook, so the block runs only when `hostname -s` is `studio`.
 
-# What fish/environments/studio calls
+tap "hatchboxio/tap"
+tap "getsentry/tools"
+tap "stripe/stripe-cli"
+tap "heroku/brew"
+tap "anomalyco/tap"
+
+# --- Shell (fish/environments/studio, .gitconfig, .scripts) ---
+brew "bash"          # Command Center Sessions' shell (/opt/homebrew/bin/bash)
 brew "fish"
-brew "mise"      # ruby, node, postgres come from mise, never brew
+brew "mise"          # ruby, node, postgres come from mise, never brew
 brew "direnv"
 brew "starship"
-brew "neovim"    # EDITOR
-brew "pgcli"     # pg / pg_ssh functions
+brew "neovim"        # EDITOR
+brew "vim"           # dotfiles' .vimrc
+brew "fzf"           # .gitconfig
+brew "pgcli"         # pg / pg_ssh functions
 brew "git"
+brew "git-lfs"       # .gitconfig's filter.lfs
 brew "gh"
-brew "tmux"      # .tmux.conf.local
+brew "tmux"          # .tmux.conf.local
+brew "pam-reattach"  # Touch ID for sudo inside tmux (/etc/pam.d/sudo_local)
+brew "herdr"         # pinned: see below
+brew "rtk"           # Command Center and Claude Knowledge use it
+brew "ripgrep"
+brew "fd"            # skills, Archivist
+brew "bat"
+brew "glow"          # skills
+brew "jq"
+brew "htop"
+brew "lazygit"
+brew "tig"
+brew "the_silver_searcher"  # h2-box's Brewfile lists it
+brew "tree"
+brew "watch"
+brew "wget"
+# GNU tools the Command Center's shell rules expect on every Mac
+brew "coreutils"
+brew "gnu-sed"
+brew "gnu-tar"
+brew "grep"
+brew "findutils"
+brew "gawk"
 
-# herdr is pinned to the MacBook's version (0.9.5 on 2026-12-23), the same on the
-# MacBook, the Studio and h2-box. A Brewfile can't hold a version, so after the
-# install run `brew pin herdr`; `brew upgrade` then skips it. Move all three Macs
-# together after the Release Review: `brew unpin herdr && brew upgrade herdr && brew pin herdr`.
-brew "herdr"
+# herdr must match the MacBook's version (0.9.5 on 2026-12-23) and h2-box's.
+# A Brewfile can't hold a version: after the install run `brew pin herdr`, and
+# move all three Macs together after the Release Review:
+#   brew unpin herdr && brew upgrade herdr && brew pin herdr
 
+# --- Services and Command Center jobs (plan: Background jobs) ---
+brew "cloudflared"   # the tunnel
+brew "redis"         # Command Center, Krautreporter, Headacy
+brew "asimov"        # Sysadmin
+brew "overmind"      # Procfiles of Command Center, Krautreporter, Headacy
+
+# --- Projects ---
+brew "xcodegen"      # the iOS Projects
+brew "gitleaks"      # iOS Projects, Command Center
+brew "actionlint"    # Claude Knowledge
+brew "yamllint"      # h2-box, Krautreporter
+brew "shellcheck"    # h2-box's test/dry-run.sh
+brew "mas"           # skills, Depot, Steuern
+brew "hcloud"        # Hetzner (access skill)
+brew "heroku/brew/heroku"                  # Sysadmin
+brew "stripe/stripe-cli/stripe"            # Krautreporter, skills
+brew "firebase-cli"  # Krautreporter and Headacy Android
+brew "getsentry/tools/sentry-wizard"       # Sysadmin
+brew "anomalyco/tap/opencode-v2"           # Sysadmin
+brew "certbot"       # Sysadmin
+brew "llama.cpp"     # Sysadmin
+brew "minisign"      # Depot
+brew "uv"            # Mosaique, Archivist, Command Center
+brew "pipx"          # dotfiles, Claude Knowledge, Elternmonate
+brew "ocrmypdf"      # Archivist
+brew "tesseract"     # ocrmypdf
+brew "tesseract-lang"
+brew "pandoc"        # skills, Krautreporter
+brew "vips"          # image variants: Mosaique, Depot, Invoicing, Kiosk
+brew "imagemagick"
+brew "fonttools"     # Elternmonate
+brew "woff2"         # web fonts: Headacy, Krautreporter, apps.grekko.de
+brew "mp3info"      # Krautreporter, h2-box
+brew "cmake"         # Krautreporter, h2-box
+brew "nghttp2"       # Command Center, Depot, Money, Linus Tracker
+brew "openjdk"       # Android builds
+brew "openjdk@21"
+
+# --- mise builds of Ruby and Postgres ---
+brew "openssl@3"     # also POSTGRES_EXTRA_CONFIGURE_OPTIONS
+brew "libyaml"
+brew "ruby-build"
+brew "automake"
+brew "libiconv"
+brew "ossp-uuid"
+brew "unixodbc"
+brew "shared-mime-info"
+
+# --- Casks that are Homebrew installs on the MacBook ---
 cask "ghostty"
 cask "orbstack"
+cask "1password-cli"        # `op`, access skill and Command Center
+cask "android-platform-tools" # adb: Elternmonate, Krautreporter, skills
+cask "hatchboxio/tap/hatchbox" # Headacy deploys
+cask "codex"                # Command Center
 
-# Plan apps left out because the MacBook did not get them from Homebrew, so
-# `brew bundle check` there would fail. Install them on the Studio as noted:
-#   1Password, Tailscale   download/App Store by hand (Tailscale: app, not the formula)
-#   Xcode                  xcodes (step 2.1); Android Studio: JetBrains download
-#   Logi Options+          Logitech download (step 2.1)
-#   Claude Code            native installer (step 2.4)
-#   Chrome, Firefox, Figma, Slack, TablePlus, Zed, Alfred, BetterTouchTool, Claude, Dropbox
-#                          casks "google-chrome" "firefox" "figma" "slack" "tableplus" "zed"
-#                          "alfred" "bettertouchtool" "claude" "dropbox": uncomment on the
-#                          Studio, once the MacBook has them under Homebrew or the check there is dropped.
-#   Dropbox syncs only the folder `Scans` (choose it before the first sync).
+# --- Plan apps the MacBook installed by hand: Homebrew installs them on the Studio ---
+# Left out on purpose: Xcode (the Main Operator installs it from the App Store,
+# step 2.1), Logi Options+ (the Main Operator installs it, step 2.1), Claude Code
+# (native installer, step 2.4). Dropbox syncs only the folder `Scans`: choose it
+# before the first sync.
+if `hostname -s`.chomp == "studio"
+  cask "1password"
+  cask "tailscale-app"      # the app, never the `tailscale` formula
+  cask "android-studio"
+  cask "google-chrome"
+  cask "firefox"
+  cask "figma"
+  cask "slack"
+  cask "tableplus"
+  cask "zed"
+  cask "alfred"
+  cask "bettertouchtool"
+  cask "claude"
+  cask "dropbox"
+end
