@@ -111,12 +111,6 @@
 [submodule "dotdirs/.vim/bundle/vimproc.vim"]
 	path = dotdirs/.vim/bundle/vimproc.vim
 	url = https://github.com/Shougo/vimproc.vim.git
-[submodule "dotdirs/.vim/bundle/vim-scala"]
-	path = dotdirs/.vim/bundle/vim-scala
-	url = https://github.com/derekwyatt/vim-scala.git
-[submodule "dotdirs/.vim/bundle/fugitive-gitlab.vim"]
-	path = dotdirs/.vim/bundle/fugitive-gitlab.vim
-	url = https://github.com/shumphrey/fugitive-gitlab.vim.git
 [submodule "dotdirs/.vim/bundle/vim-unimpaired.git"]
 	path = dotdirs/.vim/bundle/vim-unimpaired.git
 	url = https://github.com/tpope/vim-unimpaired.git
@@ -129,12 +123,6 @@
 [submodule "dotdirs/.vim/bundle/asyncrun.vim"]
 	path = dotdirs/.vim/bundle/asyncrun.vim
 	url = https://github.com/skywind3000/asyncrun.vim.git
-[submodule "dotdirs/.vim/bundle/vim-diminactive.git"]
-	path = dotdirs/.vim/bundle/vim-diminactive.git
-	url = https://github.com/blueyed/vim-diminactive.git
-[submodule "dotdirs/.vim/bundle/vim-solarized8.git"]
-	path = dotdirs/.vim/bundle/vim-solarized8.git
-	url = https://github.com/lifepillar/vim-solarized8.git
 [submodule "dotdirs/.vim/bundle/vim-mix-format"]
 	path = dotdirs/.vim/bundle/vim-mix-format
 	url = https://github.com/mhinz/vim-mix-format.git
@@ -169,3 +157,7 @@
 [submodule "dotdirs/.vim/bundle/rhubarb.vim"]
 	path = dotdirs/.vim/bundle/rhubarb.vim
 	url = https://github.com/tpope/vim-rhubarb.git
+[submodule "dotdirs/.vim/bundle/coq.artifacts"]
+	path = dotdirs/.vim/bundle/coq.artifacts
+	url = https://github.com/ms-jpq/coq.artifacts.git
+	branch = artifacts
