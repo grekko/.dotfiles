@@ -1,4 +1,4 @@
-# studio — Mac Studio, the main workstation (replaced h3-2026).
+# h4-studio — Mac Studio, the main workstation (replaced h3-2026).
 # Sibling profiles: fish/environments/h3-2026 (the MacBook) and h2-box (server).
 # They are expected to diverge; if you fix something here that others need, port it by hand.
 

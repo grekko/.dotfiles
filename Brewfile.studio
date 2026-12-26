@@ -1,4 +1,4 @@
-# Mac Studio ("studio"): the shell's tools, what the Projects and the Command
+# Mac Studio ("h4-studio"): the shell's tools, what the Projects and the Command
 # Center run, and the plan's apps. Taken from the MacBook's `brew leaves`, each
 # entry kept for a reason (a Project, the Command Center, a skill, the dotfiles
 # or a mise build uses it). When unsure it stayed in.
@@ -6,12 +6,12 @@
 # Install: brew bundle --file ~/.dotfiles/Brewfile.studio
 # Check:   HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_BUNDLE_NO_UPGRADE=1 \
 #            brew bundle check --verbose --file ~/.dotfiles/Brewfile.studio
-# Never removes anything. The casks in the `studio` block below are not Homebrew
-# installs on the MacBook, so the block runs only when `hostname -s` is `studio`.
+# Never removes anything. The casks in the `h4-studio` block below are not Homebrew
+# installs on the MacBook, so the block runs only when `hostname -s` is `h4-studio`.
 
 tap "hatchboxio/tap"
 
-# --- Shell (fish/environments/studio, .gitconfig, .scripts) ---
+# --- Shell (fish/environments/h4-studio, .gitconfig, .scripts) ---
 brew "bash"          # Command Center Sessions' shell (/opt/homebrew/bin/bash)
 brew "fish"
 brew "mise"          # ruby, node, postgres come from mise, never brew (one exception: the `node` line below)
@@ -113,7 +113,7 @@ cask "codex"                # Command Center
 # step 2.1), Logi Options+ (the Main Operator installs it, step 2.1), Claude Code
 # (native installer, step 2.4). Dropbox syncs only the folder `Scans`: choose it
 # before the first sync.
-if `hostname -s`.chomp == "studio"
+if `hostname -s`.chomp == "h4-studio"
   cask "1password"
   cask "android-studio"
   cask "google-chrome"
