@@ -33,6 +33,7 @@ brew "fd"            # skills, Archivist
 brew "bat"
 brew "glow"          # skills
 brew "jq"
+brew "shfmt"        # Command Center bin/herdr-hint
 brew "htop"
 brew "lazygit"
 brew "tig"
