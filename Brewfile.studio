@@ -34,6 +34,7 @@ brew "bat"
 brew "glow"          # skills
 brew "jq"
 brew "shfmt"        # Command Center bin/herdr-hint
+brew "btop"          # resource monitor, the Main Operator's
 brew "htop"
 brew "lazygit"
 brew "tig"
@@ -77,6 +78,7 @@ brew "python@3.12"   # Archivist's PaperPull environment
 brew "python@3.15"   # /opt/homebrew/bin/python3: LaunchAgents and Sysadmin scripts
 brew "poppler"       # pdftotext: Archivist, Depot
 brew "node"          # exception: figwright's MCP server and the figwright-update skill call /opt/homebrew/bin/node and npm
+brew "bitwarden-cli"  # shared logins (`bw`); not pinned; brings Homebrew node, which mise's node still shadows in a Session
 brew "ocrmypdf"      # Archivist
 brew "tesseract"     # ocrmypdf
 brew "tesseract-lang"
