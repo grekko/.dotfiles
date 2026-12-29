@@ -50,12 +50,8 @@ function pg
   pgcli service=$argv --pgclirc ~/.config/pgcli/config
 end
 
-# OrbStack: command-line tools and integration
-source ~/.orbstack/shell/init2.fish 2>/dev/null || :
-
-# Keep this line last in the profile, after OrbStack's init (it appends
-# ~/.orbstack/bin). The Android platform-tools folder goes last on PATH because
-# `ci` can write there (group _developer): a planted `git` must not shadow a
+# Keep this line last in the profile. The Android platform-tools folder goes
+# last on PATH because `ci` can write there (group _developer): a planted `git` must not shadow a
 # system program. --path edits PATH itself; without it the entry lands in
 # fish_user_paths, which sorts ahead of /usr/bin. --move drops any earlier
 # position inherited from a parent shell.
