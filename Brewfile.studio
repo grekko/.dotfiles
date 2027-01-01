@@ -38,7 +38,6 @@ brew "btop"          # resource monitor, the Main Operator's
 brew "htop"
 brew "lazygit"
 brew "tig"
-brew "the_silver_searcher"  # h2-box's Brewfile lists it
 brew "pick"          # the `scm` fish function pipes into it
 brew "zsh"           # CLAUDE_CODE_SHELL in ~/.claude/settings.json names it
 brew "tree"
